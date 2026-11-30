@@ -14,6 +14,7 @@ import base64
 import hashlib
 import json
 import math
+import os
 import struct
 import sys
 import zlib
@@ -1548,8 +1549,13 @@ def main():
     ap.add_argument("--rects", action="store_true")
     args = ap.parse_args()
 
-    out = args.out or ("/home/hatch/workspace/makefun-agent/"
-                       "prep-news-image-20261129/entry.png")
+    if args.out:
+        out = args.out
+    else:
+        outdir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+        if not outdir:
+            outdir = os.path.dirname(os.path.abspath(__file__))
+        out = os.path.join(outdir, "entry.png")
     c = build(noclip=args.noclip)
     rgb = downsample(c.buf)
     size = write_png(out, rgb, OUT, OUT)
