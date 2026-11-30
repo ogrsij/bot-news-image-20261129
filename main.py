@@ -637,15 +637,45 @@ def scene_houthis(c, x, y, w, h):
         c.rect(px, y + 26, 96, 8, INK)
         c.line(px + 88, y + 34, px + 88, y + 62, INK, 2)
         c.rect(px + 80, y + 62, 16, 12, INK)
-    # ship on the sea
-    sx = x + w * 0.52
+    # container ship on the sea: raked bow, red bottom below the
+    # waterline, ribbed container stacks, bridge tower at the stern
+    sx = x + w * 0.50
     sy = y + h - 44
-    c.poly([(sx, sy), (sx + 170, sy), (sx + 150, sy + 26),
-            (sx + 20, sy + 26)], (24, 30, 40))
-    for i in range(4):
-        c.rect(sx + 22 + i * 36, sy - 26, 30, 26,
-               (198, 110, 36) if i % 2 == 0 else (52, 102, 150))
-    c.rect(sx + 140, sy - 44, 16, 20, PAPER)
+    HULL = (24, 30, 40)
+    c.poly([(sx, sy - 2), (sx + 196, sy), (sx + 188, sy + 16),
+            (sx + 160, sy + 30), (sx + 16, sy + 30), (sx + 2, sy + 14)],
+           HULL)
+    c.poly([(sx + 2, sy + 15), (sx + 188, sy + 16), (sx + 160, sy + 30),
+            (sx + 16, sy + 30)], (146, 58, 40))
+    c.rect(sx + 2, sy - 4, 190, 3, (90, 98, 108))
+    for i in range(8):
+        c.circle(sx + 48 + i * 15, sy + 7, 1.6, (200, 210, 215))
+    box_cols = [(198, 110, 36), (52, 102, 150), (96, 140, 90),
+                (170, 60, 50)]
+    for tier in range(2):
+        for i in range(4):
+            col = box_cols[(i + tier) % 4]
+            bx0 = sx + 44 + i * 31
+            by0 = sy - 16 - tier * 13
+            c.rect(bx0, by0, 27, 12, col)
+            dark = tuple(int(v * 0.72) for v in col)
+            c.line(bx0 + 8, by0 + 1, bx0 + 8, by0 + 11, dark, 1.2)
+            c.line(bx0 + 17, by0 + 1, bx0 + 17, by0 + 11, dark, 1.2)
+    # bridge tower + funnel at the stern
+    c.rect(sx + 6, sy - 40, 28, 38, PAPER)
+    for r in range(3):
+        for i in range(3):
+            c.rect(sx + 10 + i * 8, sy - 34 + r * 10, 5, 4, (40, 60, 80))
+    c.rect(sx + 3, sy - 45, 34, 6, PAPER)
+    c.rect(sx + 5, sy - 44, 30, 3, (40, 60, 80))
+    c.rect(sx + 13, sy - 53, 10, 8, HULL)
+    # bow mast with a small ensign
+    c.line(sx + 184, sy - 3, sx + 184, sy - 18, INK, 2)
+    c.poly([(sx + 184, sy - 18), (sx + 194, sy - 15), (sx + 184, sy - 12)],
+           WINE)
+    # foam along the waterline
+    for fx, fr in [(30, 16), (80, 20), (130, 18), (178, 13)]:
+        c.ellipse(sx + fx, sy + 16, fr, 3, (235, 242, 244))
     # missile intercept burst (top right)
     bx, by = x + w * 0.82, y + 44
     for ang in range(0, 360, 30):
@@ -678,13 +708,27 @@ def scene_crete(c, x, y, w, h):
     # waves
     for wx in (0.08, 0.32, 0.56, 0.80):
         c.ellipse(x + w * wx, y + h - 30, 26, 6, PAPER)
-    # rescue boat
-    bx, by = x + w * 0.30, y + h - 52
-    c.poly([(bx, by), (bx + 120, by), (bx + 104, by + 22),
-            (bx + 16, by + 22)], (220, 90, 30))
-    c.rect(bx + 34, by - 18, 52, 18, PAPER)
-    for px in (0.42, 0.52, 0.62):
-        person(c, x + w * px, by - 18, 30, INK)
+    # rescue boat: passengers drawn first with their feet INSIDE the
+    # hull, then the hull front panel is painted over their legs, so
+    # they read as people sitting/standing in the boat, not on it
+    bx, gy = x + w * 0.20, y + h - 56
+    for px, ph, col in [(54, 34, INK), (84, 30, (150, 60, 50)),
+                        (110, 36, INK)]:
+        person(c, bx + px, gy + 16, ph, col)
+    c.poly([(bx, gy), (bx + 190, gy), (bx + 172, gy + 30),
+            (bx + 18, gy + 30)], (220, 90, 30))
+    c.poly([(bx + 7, gy + 15), (bx + 183, gy + 15), (bx + 172, gy + 30),
+            (bx + 18, gy + 30)], (178, 66, 22))
+    c.rect(bx - 2, gy - 3, 194, 4, PAPER)
+    # life ring on the hull side
+    c.circle(bx + 148, gy + 11, 6, PAPER)
+    c.circle(bx + 148, gy + 11, 3.2, (220, 90, 30))
+    # wheelhouse toward the bow
+    c.rect(bx + 146, gy - 21, 34, 21, PAPER)
+    c.rect(bx + 152, gy - 17, 22, 8, (40, 60, 80))
+    # crew member standing on deck at the bow, arm raised (kept
+    # clear of the top-left tag, which hides the stern corner)
+    person(c, bx + 182, gy - 2, 30, (196, 84, 20), arm="up")
     tag(c, x + 10, y + 10, "1,700 IN 48H", 11, PAPER, INK)
     draw_text(c, x + w - 10, y + h - 20, 10, "2,500 NOW ON CRETE",
               PAPER, "roboto_b", "r")
@@ -694,16 +738,31 @@ def scene_crete(c, x, y, w, h):
 def scene_gaza(c, x, y, w, h):
     c.rect(x, y, w, h, SAND)
     c.rect(x, y + h - 22, w, 22, (200, 178, 140))
-    # stylised Gaza strip map
-    c.poly([(x + 40, y + 16), (x + 78, y + 16), (x + 66, y + 74),
-            (x + 46, y + 74)], (120, 150, 110))
-    c.poly([(x + 40, y + 16), (x + 78, y + 16), (x + 66, y + 74),
-            (x + 46, y + 74)], INK) if False else None
-    # buildings
-    for bx, bw, bh in [(0.38, 40, 44), (0.52, 34, 58), (0.64, 44, 38)]:
-        c.rect(x + w * bx, y + h - 22 - bh, bw, bh, INK)
-    # strip label (clear of the buildings: ends above their tops)
-    draw_text(c, x + 82, y + 20, 11, "GAZA", INK, "roboto_b")
+    gy = y + h - 22
+    # distant skyline behind the force
+    for bx, bw, bh in [(196, 30, 24), (232, 22, 32), (260, 34, 20),
+                       (298, 20, 28)]:
+        c.rect(x + bx, gy - bh, bw, bh, (203, 182, 142))
+    # armoured personnel carrier in profile, nose to the right
+    OLIVE = (88, 96, 64)
+    OLIVE_DK = (68, 76, 48)
+    ax = x + 16
+    c.poly([(ax, gy - 26), (ax + 116, gy - 26), (ax + 138, gy - 12),
+            (ax + 138, gy - 3), (ax, gy - 3)], OLIVE)
+    c.rect(ax + 50, gy - 38, 34, 12, OLIVE_DK)
+    c.line(ax + 84, gy - 33, ax + 112, gy - 35, INK, 3)
+    c.rect(ax, gy - 8, 138, 3, OLIVE_DK)
+    draw_text(c, ax + 14, gy - 23, 13, "ISF", PAPER, "franklin_xb")
+    for wx in (16, 44, 94, 120):
+        c.circle(ax + wx, gy - 7, 7, (24, 26, 22))
+        c.circle(ax + wx, gy - 7, 2.6, (150, 150, 140))
+    # two helmeted soldiers walking beside the vehicle
+    for px in (196, 228):
+        person(c, x + px, gy, 44, INK)
+        hx = x + px
+        head_cy = gy - 44 + 44 * 0.085
+        c.ellipse(hx, head_cy - 1.5, 5.4, 3.8, OLIVE)
+        c.line(hx + 5, gy - 30, hx + 15, gy - 17, INK, 2.5)
     tag(c, x + w - 128, y + 12, "PILOT FORCE", 11, PAPER, WINE)
     draw_text(c, x + 14, y + h - 18, 10, "MISSION: DISARM HAMAS",
               INK, "roboto_b")
@@ -778,13 +837,19 @@ def scene_storms(c, x, y, w, h):
 def scene_swiss(c, x, y, w, h):
     c.rect(x, y, w, h, PAPER)
     c.rect(x, y + h - 20, w, 20, (226, 218, 200))
-    # Swiss cross
-    cx, cy = x + w * 0.30, y + h * 0.48
-    c.rect(cx - 34, cy - 34, 68, 68, (200, 40, 40))
-    c.rect(cx - 9, cy - 24, 18, 48, PAPER)
-    c.rect(cx - 24, cy - 9, 48, 18, PAPER)
-    # ballot box
-    ballot_box(c, x + w * 0.62, y + h - 62, 56, 50, INK)
+    # Swiss flag flying from a pole (a flag, not a first-aid sign)
+    px = x + w * 0.20
+    c.line(px, y + 8, px, y + h - 20, INK, 3)
+    c.circle(px, y + 7, 2.6, INK)
+    c.poly([(px + 2, y + 10), (px + 60, y + 14), (px + 60, y + 48),
+            (px + 2, y + 44)], (200, 40, 40))
+    c.poly([(px + 2, y + 38), (px + 60, y + 42), (px + 60, y + 48),
+            (px + 2, y + 44)], (172, 32, 32))
+    c.rect(px + 25, y + 17, 12, 24, PAPER)
+    c.rect(px + 19, y + 23, 24, 12, PAPER)
+    # ballot box on the ground, voter standing clear of the tag
+    ballot_box(c, x + w * 0.44, y + h - 72, 58, 52, INK)
+    person(c, x + w * 0.68, y + h - 20, 48, INK)
     tag(c, x + w - 118, y + 10, "54.3% YES", 12, PAPER, WINE)
     draw_text(c, x + 10, y + h - 16, 10, "FIREWORKS BAN 59.8% YES",
               INK, "roboto_b")
@@ -860,12 +925,19 @@ def scene_rugby(c, x, y, w, h):
         c.poly([(fx - 8, fy - 46), (fx + 8, fy - 46), (fx + 14, fy - 14),
                 (fx - 2, fy - 14)], col)
         c.line(fx + 6, fy - 40, fx + 20, fy - 22, col, 5)
-    # ball: brown pointed oval, white stripes + laces
+    # ball: brown pointed oval with shaded panels, white end
+    # stripes and a laced centre panel, so it reads as a rugby ball
     bx, by = x + w * 0.68, y + h * 0.55
-    c.ellipse(bx, by, 26, 15, (120, 70, 30))
-    c.line(bx - 20, by - 8, bx - 20, by + 8, PAPER, 2.5)
-    c.line(bx + 20, by - 8, bx + 20, by + 8, PAPER, 2.5)
-    c.line(bx - 8, by - 2, bx + 8, by - 2, PAPER, 2)
+    c.ellipse(bx, by, 27, 15, (122, 72, 32))
+    c.ellipse(bx, by + 4, 23, 10.5, (104, 58, 24))
+    c.ellipse(bx - 4, by - 5, 17, 7.5, (142, 90, 44))
+    for dx in (-19, 19):
+        hh = 15 * math.sqrt(1 - (dx / 27.0) ** 2) - 1.5
+        c.line(bx + dx, by - hh, bx + dx, by + hh, PAPER, 3)
+    c.ellipse(bx, by, 8, 13.2, (96, 52, 20))
+    c.line(bx - 7, by, bx + 7, by, PAPER, 2)
+    for lx in (-5, -2.5, 0, 2.5, 5):
+        c.line(bx + lx, by - 3.6, bx + lx, by + 3.6, PAPER, 1.8)
     # scoreboard
     c.rect(x + w - 108, y + 10, 98, 30, INK)
     draw_text(c, x + w - 59, y + 16, 18, "40-34", PAPER, "franklin_xb",
@@ -880,18 +952,43 @@ def scene_davis(c, x, y, w, h):
     c.rect(x + 16, y + 14, w - 32, h - 28, PAPER)
     c.rect(x + 22, y + 20, w - 44, h - 40, (96, 140, 120))
     c.line(x + w / 2, y + 20, x + w / 2, y + h - 20, PAPER, 2)
-    # trophy: gold cup
+    # trophy: gold goblet with a curved bowl profile, arc handles,
+    # stem and a stepped round base (no straight/angular silhouette)
+    GOLD = (200, 160, 60)
+    GOLD_DK = (170, 128, 44)
     tx, ty = x + w * 0.42, y + h * 0.52
-    c.poly([(tx - 26, ty - 26), (tx + 26, ty - 26), (tx + 18, ty + 2),
-            (tx - 18, ty + 2)], (200, 160, 60))
-    c.poly([(tx - 34, ty - 26), (tx - 26, ty - 26), (tx - 26, ty - 8),
-            (tx - 34, ty - 8)], (200, 160, 60))
-    c.poly([(tx + 26, ty - 26), (tx + 34, ty - 26), (tx + 34, ty - 8),
-            (tx + 26, ty - 8)], (200, 160, 60))
-    c.rect(tx - 4, ty + 2, 8, 14, (200, 160, 60))
-    c.rect(tx - 16, ty + 16, 32, 6, (200, 160, 60))
-    # tennis ball
-    c.circle(x + w * 0.76, y + h * 0.62, 11, (200, 220, 80))
+    for side in (-1, 1):
+        pts = []
+        for a in range(-80, 81, 16):
+            ar = math.radians(a)
+            pts.append((tx + side * (24 + 11 * math.cos(ar)),
+                        ty - 13 + 11 * math.sin(ar)))
+        for p0, p1 in zip(pts, pts[1:]):
+            c.line(p0[0], p0[1], p1[0], p1[1], GOLD, 3.5)
+    prof = [(30, -28), (29.4, -22), (27, -15), (22.5, -7), (16, -1),
+            (9, 3)]
+    bowl = [(tx + o, ty + d) for (o, d) in prof]
+    bowl += [(tx - o, ty + d) for (o, d) in reversed(prof)]
+    c.poly(bowl, GOLD)
+    c.poly([(tx - 23, ty - 25), (tx - 16, ty - 25), (tx - 11, ty - 4),
+            (tx - 15, ty - 2)], (228, 192, 98))
+    c.ellipse(tx, ty - 28, 30, 5, GOLD_DK)
+    c.ellipse(tx, ty - 28, 23, 3.4, (118, 86, 26))
+    c.rect(tx - 4, ty + 3, 8, 10, GOLD)
+    c.ellipse(tx, ty + 14, 18, 4.2, GOLD)
+    c.ellipse(tx, ty + 17.5, 13, 3.4, GOLD_DK)
+    # tennis ball with the two curved seams
+    bx, by = x + w * 0.76, y + h * 0.62
+    c.circle(bx, by, 12, (198, 216, 74))
+    c.ellipse(bx, by + 4, 9.5, 7, (178, 196, 60))
+    for sgn in (-1, 1):
+        pts = []
+        for i in range(9):
+            t = i / 8.0
+            pts.append((bx - 10 + 20 * t,
+                        by + sgn * (4.5 - 7.5 * math.sin(t * math.pi))))
+        for p0, p1 in zip(pts, pts[1:]):
+            c.line(p0[0], p0[1], p1[0], p1[1], PAPER, 1.6)
     tag(c, x + 10, y + 10, "4 IN A ROW", 11, PAPER, WINE)
 
 
@@ -902,17 +999,40 @@ def scene_qatar(c, x, y, w, h):
     c.rect(x, y + h - 30, w, 30, (70, 70, 74))
     for i in range(9):
         c.rect(x + 8 + i * 36, y + h - 17, 20, 4, PAPER)
-    # race car: low sleek body + wing + wheels
+    # Formula 1 car in profile, nose to the left: front wing, long
+    # nose cone, sidepods, airbox + shark fin, halo over the helmet,
+    # rear wing, exposed slick tyres with a red compound ring
     cx, cy = x + w * 0.44, y + h - 30
-    c.poly([(cx - 70, cy), (cx - 52, cy - 16), (cx + 8, cy - 20),
-            (cx + 52, cy - 12), (cx + 70, cy - 4), (cx + 70, cy),
-            (cx - 70, cy)], INK)
-    c.rect(cx + 52, cy - 26, 22, 6, INK)
-    c.rect(cx + 66, cy - 26, 4, 22, INK)
-    c.circle(cx - 40, cy - 2, 11, (20, 20, 22))
-    c.circle(cx + 38, cy - 2, 11, (20, 20, 22))
-    c.circle(cx - 40, cy - 2, 4, (180, 180, 180))
-    c.circle(cx + 38, cy - 2, 4, (180, 180, 180))
+    c.rect(cx - 78, cy - 5, 158, 4, (16, 16, 18))
+    c.poly([(cx - 34, cy - 22), (cx + 30, cy - 24), (cx + 58, cy - 17),
+            (cx + 60, cy - 6), (cx - 30, cy - 6)], INK)
+    c.poly([(cx - 58, cy - 11), (cx - 30, cy - 20), (cx - 15, cy - 22),
+            (cx - 15, cy - 13), (cx - 52, cy - 7)], INK)
+    c.rect(cx - 82, cy - 10, 26, 4, INK)
+    c.rect(cx - 82, cy - 17, 3.5, 11, INK)
+    c.line(cx - 80, cy - 13.5, cx - 58, cy - 13.5, INK, 2)
+    c.poly([(cx + 6, cy - 30), (cx + 34, cy - 30), (cx + 57, cy - 16),
+            (cx + 30, cy - 14)], INK)
+    c.rect(cx - 2, cy - 37, 12, 8, INK)
+    c.ellipse(cx - 8, cy - 23, 12, 4, (10, 10, 12))
+    c.circle(cx - 8, cy - 25, 5.5, (240, 196, 40))
+    halo = []
+    for a in range(180, 361, 20):
+        ar = math.radians(a)
+        halo.append((cx - 8 + 10.5 * math.cos(ar),
+                     cy - 24 + 8 * math.sin(ar)))
+    for p0, p1 in zip(halo, halo[1:]):
+        c.line(p0[0], p0[1], p1[0], p1[1], INK, 2.5)
+    c.rect(cx + 55, cy - 34, 3, 17, INK)
+    c.rect(cx + 63, cy - 34, 3, 17, INK)
+    c.rect(cx + 47, cy - 39, 30, 5, INK)
+    c.rect(cx + 50, cy - 31, 26, 3, (60, 60, 64))
+    c.rect(cx + 75, cy - 41, 3.5, 23, INK)
+    c.line(cx - 30, cy - 12, cx + 52, cy - 13, (0, 160, 150), 3)
+    for wx, wr in [(-46, 12), (42, 13)]:
+        c.circle(cx + wx, cy - wr + 1, wr, (18, 18, 20))
+        c.circle(cx + wx, cy - wr + 1, 8.5, (196, 50, 44))
+        c.circle(cx + wx, cy - wr + 1, 5, (170, 170, 170))
     # chequered flag
     fx, fy = x + w * 0.82, y + 14
     c.line(fx, fy + 4, fx, fy + 52, INK, 3)
