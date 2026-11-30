@@ -793,12 +793,46 @@ def scene_hormuz(c, x, y, w, h):
     c.poly([(x, y + h - 36), (x, y + 34), (x + 52, y + h - 36)], (150, 140, 110))
     c.poly([(x + w, y + h - 36), (x + w, y + 44), (x + w - 46, y + h - 36)],
            (150, 140, 110))
-    # tanker
-    tx, ty = x + w * 0.24, y + h - 56
-    c.poly([(tx, ty), (tx + 168, ty), (tx + 152, ty + 22),
-            (tx + 16, ty + 22)], (24, 30, 40))
-    c.rect(tx + 128, ty - 18, 22, 18, PAPER)
-    c.rect(tx + 30, ty - 12, 60, 12, (198, 110, 36))
+    # tanker: long hull with a raked bow, red bottom below the
+    # waterline, accommodation block and funnel at the stern
+    tx, ty = x + w * 0.16, y + h - 44
+    HULL = (24, 30, 40)
+    c.poly([(tx, ty + 1), (tx + 190, ty), (tx + 183, ty + 13),
+            (tx + 156, ty + 26), (tx + 14, ty + 26), (tx + 2, ty + 12)],
+           HULL)
+    c.poly([(tx + 2, ty + 13), (tx + 183, ty + 14), (tx + 156, ty + 26),
+            (tx + 14, ty + 26)], (146, 58, 40))
+    c.rect(tx + 2, ty - 3, 186, 3, (90, 98, 108))
+    for i in range(5):
+        c.circle(tx + 52 + i * 13, ty + 7, 1.5, (200, 210, 215))
+    # accommodation block at the stern: two window rows, a bridge
+    # roof strip and a short funnel, kept clear of the tag above
+    c.rect(tx + 6, ty - 16, 30, 15, PAPER)
+    for r in range(2):
+        for i in range(3):
+            c.rect(tx + 10 + i * 8, ty - 12 + r * 6, 4.5, 3, (40, 60, 80))
+    c.rect(tx + 3, ty - 19, 36, 3, PAPER)
+    c.rect(tx + 5, ty - 18.5, 32, 2, (40, 60, 80))
+    c.rect(tx + 9, ty - 24, 13, 5, HULL)
+    c.rect(tx + 9, ty - 24, 13, 2, WINE)
+    # tanker deck gear: central pipe rack on supports, vent masts
+    # and the midships manifold block
+    c.rect(tx + 46, ty - 8, 118, 3.5, (150, 64, 44))
+    for i in range(5):
+        c.line(tx + 54 + i * 26, ty - 8, tx + 54 + i * 26, ty - 3,
+               HULL, 1.5)
+    c.rect(tx + 97, ty - 11, 12, 8, (120, 54, 40))
+    for vx in (64, 118, 148):
+        c.line(tx + vx, ty - 8, tx + vx, ty - 17, INK, 1.8)
+        c.line(tx + vx - 4, ty - 17, tx + vx + 4, ty - 17, INK, 1.5)
+    # bow mast with a small ensign, hawse hole at the bow
+    c.line(tx + 178, ty - 3, tx + 178, ty - 18, INK, 2)
+    c.poly([(tx + 178, ty - 18), (tx + 187, ty - 15.5),
+            (tx + 178, ty - 13)], WINE)
+    c.circle(tx + 180, ty + 6, 2, (10, 14, 20))
+    # foam along the waterline, widening at the bow
+    for fx, fr in [(26, 14), (72, 18), (120, 16), (168, 12)]:
+        c.ellipse(tx + fx, ty + 15, fr, 3, (235, 242, 244))
     # naval mine (spiked ball)
     mx, my = x + w * 0.82, y + h - 46
     for ang in range(0, 360, 45):
